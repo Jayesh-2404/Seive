@@ -10,5 +10,7 @@ COPY sieve ./sieve
 RUN pip install --no-cache-dir .
 
 RUN mkdir -p /data
-EXPOSE 8000
-CMD ["uvicorn", "sieve.http_server:app", "--host", "0.0.0.0", "--port", "8000"]
+EXPOSE 43117
+# The daemon binds 0.0.0.0 inside the container. Publish it only on loopback:
+#   docker run -p 127.0.0.1:43117:43117 sieve
+CMD ["sieve", "serve", "--host", "0.0.0.0", "--port", "43117"]

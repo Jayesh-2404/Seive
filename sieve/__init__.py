@@ -1,3 +1,3 @@
-"""Sieve: decide what context a coding agent sees."""
+"""Sieve: automatic, recoverable context compression for coding agents."""
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"

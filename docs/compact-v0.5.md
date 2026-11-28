@@ -1,3 +1,5 @@
+> Historical v0.5 summary. Current product docs: [README](/README.md).
+
 # Sieve
 
 Input-context compression for coding agents, exposed as a real MCP server.

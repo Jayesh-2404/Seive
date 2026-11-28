@@ -1,4 +1,4 @@
-"""Command line interface: index, query, read, compress, original, stats, memory, mcp."""
+"""Command line interface: init, serve, compress, original, stats, and the research tools."""
 import argparse
 import json
 import os
@@ -70,20 +70,32 @@ def main(argv: list[str] | None = None) -> int:
 
     original_parser = subparsers.add_parser("original", help="recover original text")
     original_parser.add_argument("ref")
-    original_parser.add_argument("--start", type=int, default=None)
-    original_parser.add_argument("--end", type=int, default=None)
+    original_parser.add_argument("--start", type=int, default=None,
+                                help="first line to return (1-based)")
+    original_parser.add_argument("--end", type=int, default=None,
+                                help="last line to return (inclusive)")
 
-    subparsers.add_parser("stats", help="show recorded token savings")
+    stats_parser = subparsers.add_parser("stats", help="show recorded token savings")
+    stats_parser.add_argument("--json", action="store_true")
 
-    init_parser = subparsers.add_parser("init", help="install the MCP server and commands")
+    init_parser = subparsers.add_parser(
+        "init", help="install the OpenCode plugin (and optional MCP server)")
     init_parser.add_argument("--dry-run", action="store_true")
     init_parser.add_argument("--force", action="store_true")
+    init_parser.add_argument("--mcp", action="store_true",
+                             help="also install the repository-retrieval MCP server")
+    init_parser.add_argument("--commands", action="store_true",
+                             help="also install the /sieve command templates")
 
     memory_parser = subparsers.add_parser("memory", help="show or record memory")
     memory_parser.add_argument("--note", default="")
     memory_parser.add_argument("--limit", type=int, default=5)
 
     subparsers.add_parser("mcp", help="run the MCP server over stdio")
+
+    serve_parser = subparsers.add_parser("serve", help="run the local compression daemon")
+    serve_parser.add_argument("--host", default="127.0.0.1")
+    serve_parser.add_argument("--port", type=int, default=43117)
 
     args = parser.parse_args(argv)
 
@@ -92,9 +104,28 @@ def main(argv: list[str] | None = None) -> int:
         run_server()
         return 0
 
+    if args.command == "serve":
+        from .daemon import run as run_daemon
+        run_daemon(args.host, args.port)
+        return 0
+
     if args.command == "init":
         from .install import init
-        print(json.dumps(init(dry_run=args.dry_run, force=args.force), indent=2))
+        result = init(dry_run=args.dry_run, force=args.force, mcp=args.mcp,
+                      commands=args.commands)
+        if args.dry_run:
+            print("Would install: " + result["plugin"])
+            if result["mcp_server_added"]:
+                print("Would add the Sieve MCP server")
+            for command in result["commands"]:
+                print("Would install: " + command)
+        else:
+            print("Installed OpenCode plugin: " + result["plugin"])
+            if result["mcp_server_added"]:
+                print("Installed MCP server: " + str(result["config"]))
+            if result["commands"]:
+                print(f"Installed {len(result['commands'])} command templates")
+            print("Use OpenCode normally, then run: sieve stats")
         return 0
 
     if args.command == "memory":
@@ -115,14 +146,24 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "original":
         try:
-            print(STORE.get(args.ref, args.start, args.end))
+            text = STORE.get(args.ref, args.start, args.end)
         except (ValueError, KeyError) as exc:
             print(json.dumps({"error": str(exc), "ref": args.ref}))
             return 1
+        # Write bytes so Windows does not turn a stored CRLF into CRCRLF.
+        sys.stdout.buffer.write(text.encode("utf-8"))
+        sys.stdout.buffer.flush()
         return 0
 
     if args.command == "stats":
-        print(json.dumps(event_stats(), indent=2))
+        data = event_stats()
+        if args.json:
+            print(json.dumps(data, indent=2))
+            return 0
+        print(f"Sieve saved {data['saved']:,} tokens across {data['calls']} calls "
+              f"({data['saved_pct']}%).")
+        for tool, row in sorted(data["by_tool"].items()):
+            print(f"  {tool}: {row['calls']} calls, {row['saved']:,} tokens saved")
         return 0
 
     root = Path(args.repo).resolve()

@@ -1,8 +1,7 @@
-"""FastAPI adapter over the same engine.
+"""Repository-retrieval HTTP adapter (research surface).
 
-The MCP server is the agent path. This HTTP service is for scripts, dashboards
-and a future hosted deployment. It uses the same index, retrieval, composer,
-compressor and store.
+The product daemon is daemon.py and only compresses tool output. This service
+adds index, query and read endpoints for scripts and the retrieval evaluation.
 """
 from pathlib import Path
 

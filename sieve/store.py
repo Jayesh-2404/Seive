@@ -28,8 +28,10 @@ class OriginalStore:
     def put(self, text: str) -> str:
         ref = hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
         path = self.root / f"{ref}.txt"
-        if not path.exists():
-            path.write_text(text, encoding="utf-8")
+        # Always rewrite. A stale file from an older version can otherwise
+        # keep the wrong newline translation under the same content hash.
+        # newline="" keeps CRLF byte-for-byte on Windows.
+        path.write_text(text, encoding="utf-8", newline="")
         return ref
 
     def get(self, ref: str, start_line: int | None = None,
@@ -39,7 +41,10 @@ class OriginalStore:
         path = self.root / f"{ref}.txt"
         if not path.exists():
             raise KeyError(ref)
-        text = path.read_text(encoding="utf-8")
+        # Path.read_text has no newline parameter; open with newline=""
+        # so a recovered CRLF file stays byte-for-byte identical.
+        with path.open("r", encoding="utf-8", newline="") as handle:
+            text = handle.read()
         if start_line is None and end_line is None:
             return text
         lines = text.splitlines()

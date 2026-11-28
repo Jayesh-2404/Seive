@@ -1,9 +1,8 @@
-"""Sieve MCP server.
+"""Optional repository-retrieval MCP server.
 
-OpenCode starts this process over stdio from the project directory. The first
-tool call indexes the working directory and the index is reused for a short TTL
-or until a refresh is requested. Tools keep every original so a compressed
-result can be expanded again.
+This is the v0.5 research surface, not the default install. The product path is
+the OpenCode plugin and daemon.py. The first tool call indexes the working
+directory and reuses the index for a short TTL. Tools keep every original.
 """
 import os
 import threading
@@ -13,7 +12,7 @@ from pathlib import Path
 
 from mcp.server.mcpserver import MCPServer
 
-from .. import tokenizer
+from .. import __version__, tokenizer
 from ..allocator import allocate
 from ..composer import compose
 from ..compress import compress_text
@@ -37,7 +36,7 @@ tool. Do not read files outside that set unless the context is insufficient.
 Use the memory tool to record decisions and failures. The query tool includes
 recent turns in its memory layer."""
 
-server = MCPServer("sieve", version="0.5.0", instructions=INSTRUCTIONS)
+server = MCPServer("sieve", version=__version__, instructions=INSTRUCTIONS)
 _memory = Memory(path=os.getenv("SIEVE_MEMORY_DIR", str(cache_root() / "memory")))
 
 

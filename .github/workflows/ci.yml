@@ -24,3 +24,5 @@ jobs:
         run: python run_eval.py 600
       - name: HTTP import
         run: python -c "from sieve.http_server import app; print(app.title)"
+      - name: Plugin syntax
+        run: node --input-type=module --check - < sieve/templates/opencode.js
