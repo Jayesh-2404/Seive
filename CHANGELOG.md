@@ -26,6 +26,8 @@ Keep a Changelog, and the project uses semantic versioning.
   provider bills.
 - Research modules moved under `sieve/research/`. The product path stays in the
   top-level `sieve` package.
+- The v0.5 research docs moved to `docs/ARCHIVE/`. Current docs are
+  `README.md`, `docs/PRODUCT.md`, and `docs/PLAN.md`.
 - The project is moving from an OpenCode-only plugin to a harness-agnostic
   context gateway. The current release remains OpenCode-only.
 

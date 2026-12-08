@@ -1,8 +1,8 @@
 # Sieve: product review and direction
 
 Status: 2026-12-08. This is the canonical product decision document.
-`RESEARCH.md`, `REMAINING.md`, and the v0.5 documents are historical research,
-not the product plan.
+`ARCHIVE/RESEARCH.md`, `ARCHIVE/REMAINING.md`, and the other v0.5 documents are
+historical research, not the product plan.
 
 ## 1. The verdict
 
