@@ -116,6 +116,11 @@ def main(argv: list[str] | None = None) -> int:
     serve_parser.add_argument("--host", default="127.0.0.1")
     serve_parser.add_argument("--port", type=int, default=43117)
 
+    proxy_parser = subparsers.add_parser(
+        "proxy", help="run the local provider proxy for any harness")
+    proxy_parser.add_argument("--host", default="127.0.0.1")
+    proxy_parser.add_argument("--port", type=int, default=8787)
+
     args = parser.parse_args(argv)
 
     if args.command == "mcp":
@@ -126,6 +131,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "serve":
         from .daemon import run as run_daemon
         run_daemon(args.host, args.port)
+        return 0
+
+    if args.command == "proxy":
+        from .proxy import run as run_proxy
+        run_proxy(args.host, args.port)
         return 0
 
     if args.command == "init":
