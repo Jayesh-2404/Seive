@@ -24,6 +24,8 @@ Keep a Changelog, and the project uses semantic versioning.
 - `sieve stats` reports compression calls only by default. Use `--all` to
   include the research query/read calls. Token counts are estimates, not
   provider bills.
+- Research modules moved under `sieve/research/`. The product path stays in the
+  top-level `sieve` package.
 - The project is moving from an OpenCode-only plugin to a harness-agnostic
   context gateway. The current release remains OpenCode-only.
 

@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from sieve.embeddings import VectorIndex
-from sieve.index import index_repo
+from sieve.research.embeddings import VectorIndex
+from sieve.research.index import index_repo
 
 ROOT = Path(__file__).resolve().parents[1]
 

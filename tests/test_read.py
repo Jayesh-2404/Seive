@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from sieve.index import index_repo
-from sieve.read import read_file
+from sieve.research.index import index_repo
+from sieve.research.read import read_file
 
 ROOT = Path(__file__).resolve().parents[1]
 

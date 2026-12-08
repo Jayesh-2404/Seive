@@ -6,16 +6,16 @@ import sys
 from pathlib import Path
 
 from . import __version__
-from .allocator import allocate
-from .composer import compose
 from .compress import compress_text
 from .config import DEFAULT_BUDGET, DEFAULT_TOP_K
-from .index import index_repo
-from .memory import Memory
-from .read import read_file
-from .retrieval import hybrid_retrieve
+from .research.allocator import allocate
+from .research.composer import compose
+from .research.index import index_repo
+from .research.memory import Memory
+from .research.read import read_file
+from .research.retrieval import hybrid_retrieve
+from .research.summarize import default_provider, summarize_file
 from .store import STORE, cache_root, event_stats, log_event
-from .summarize import default_provider, summarize_file
 
 
 def _read_input(path: str) -> str:
@@ -277,7 +277,7 @@ def main(argv: list[str] | None = None) -> int:
     vector_index = None
     if args.vectors:
         try:
-            from .embeddings import VectorIndex
+            from .research.embeddings import VectorIndex
             vector_index = VectorIndex().build(index)
         except Exception as exc:
             print(f"vectors unavailable: {exc}", file=sys.stderr)

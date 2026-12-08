@@ -8,7 +8,7 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .config import MAX_FILE_BYTES, MAX_LINE_CHARS, SKIP_DIRS, SKIP_FILES, SNIFF_BYTES
+from ..config import MAX_FILE_BYTES, MAX_LINE_CHARS, SKIP_DIRS, SKIP_FILES, SNIFF_BYTES
 from .parse.profiles import is_code, is_text
 
 

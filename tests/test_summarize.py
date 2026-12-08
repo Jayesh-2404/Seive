@@ -1,5 +1,5 @@
-from sieve.index import index_repo
-from sieve.summarize import extractive_summary, summarize_file, validate_summary
+from sieve.research.index import index_repo
+from sieve.research.summarize import extractive_summary, summarize_file, validate_summary
 
 ROOT = "sample_repo_large"
 

@@ -3,9 +3,9 @@ import ast
 import hashlib
 import re
 
-from .. import tokenizer
-from ..config import FILE_CHUNK_CHARS, FUNC_CHUNK_CHARS
-from ..models import ParsedFile
+from ... import tokenizer
+from ...config import FILE_CHUNK_CHARS, FUNC_CHUNK_CHARS
+from ...models import ParsedFile
 
 IMPORT_RE = re.compile(r"^(?:import|from)\s+(\S+)", re.M)
 

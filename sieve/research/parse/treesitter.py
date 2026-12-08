@@ -8,9 +8,9 @@ graph boost stays a Python-only refinement.
 import hashlib
 import re
 
-from .. import tokenizer
-from ..config import FILE_CHUNK_CHARS
-from ..models import ParsedFile
+from ... import tokenizer
+from ...config import FILE_CHUNK_CHARS
+from ...models import ParsedFile
 
 QUOTED_RE = re.compile(r"""["']([^"']+)["']""")
 C_INCLUDE_RE = re.compile(r"#include\s+[<\"]([^>\"]+)[>\"]")

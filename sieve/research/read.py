@@ -6,10 +6,10 @@ original store.
 """
 from pathlib import Path
 
-from . import tokenizer
-from .compress import normalize, pack_lines
-from .models import ReadResult, RepositoryIndex
-from .store import STORE
+from .. import tokenizer
+from ..compress import normalize, pack_lines
+from ..models import ReadResult, RepositoryIndex
+from ..store import STORE
 
 
 def read_file(root: Path | str, rel: str, index: RepositoryIndex,

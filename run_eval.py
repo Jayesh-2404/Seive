@@ -24,8 +24,9 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, ".")
-from sieve import allocator, composer, retrieval, tokenizer
-from sieve.index import index_repo
+from sieve import tokenizer
+from sieve.research import allocator, composer, retrieval
+from sieve.research.index import index_repo
 from tools.build_large_repo import build
 
 TASKS = [
@@ -90,7 +91,7 @@ def main(budget=4000):
     vectors = None
     if os.getenv("SIEVE_SKIP_EMBEDDINGS") != "1":
         try:
-            from sieve.embeddings import VectorIndex
+            from sieve.research.embeddings import VectorIndex
             vectors = VectorIndex().build(index)
             print(f"vectors dim={vectors.dim} files={len(vectors.files)}")
         except Exception as exc:

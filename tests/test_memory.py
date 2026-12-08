@@ -1,4 +1,4 @@
-from sieve.memory import Memory
+from sieve.research.memory import Memory
 
 
 def test_memory_roundtrip(tmp_path) -> None:
