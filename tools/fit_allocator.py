@@ -13,8 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from run_eval import TASKS  # noqa: E402
-from sieve import allocator, composer, retrieval  # noqa: E402
-from sieve.index import index_repo  # noqa: E402
+from sieve.research import allocator, composer, retrieval  # noqa: E402
+from sieve.research.index import index_repo  # noqa: E402
 
 BUDGET = 600
 TOP_K = 5

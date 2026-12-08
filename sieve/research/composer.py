@@ -5,9 +5,9 @@ the tail of retrieved files, then the tail of symbols. Symbol names are the
 last thing removed because they are the map an agent needs to ask a better
 question.
 """
-from . import tokenizer
-from .config import MEMORY_TURNS, SUMMARY_FILES
-from .models import Allocation, Layers, RepositoryIndex
+from .. import tokenizer
+from ..config import MEMORY_TURNS, SUMMARY_FILES
+from ..models import Allocation, Layers, RepositoryIndex
 from .summarize import summarize_file as summarize_entry
 
 MEMORY_HEADER = "[MEMORY]"

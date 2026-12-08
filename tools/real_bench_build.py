@@ -10,9 +10,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from sieve import allocator, composer, retrieval, tokenizer  # noqa: E402
-from sieve.discover import discover  # noqa: E402
-from sieve.index import index_repo  # noqa: E402
+from sieve import tokenizer  # noqa: E402
+from sieve.research import allocator, composer, retrieval  # noqa: E402
+from sieve.research.discover import discover  # noqa: E402
+from sieve.research.index import index_repo  # noqa: E402
 
 REPO = Path(r"C:\Users\DELL-1\Documents\project\demo\agent-activity-dashboard")
 BENCH = ROOT / "bench"

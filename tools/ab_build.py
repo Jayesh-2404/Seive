@@ -12,9 +12,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, ".")
-from sieve import allocator, composer, retrieval, tokenizer
-from sieve.discover import discover
-from sieve.index import index_repo
+from sieve import tokenizer
+from sieve.research import allocator, composer, retrieval
+from sieve.research.discover import discover
+from sieve.research.index import index_repo
 
 QUESTION = "How does GitHub dashboard data become work items in the queue?"
 GOLD = [

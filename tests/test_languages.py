@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from sieve import allocator
-from sieve.index import index_repo
+from sieve.research import allocator
+from sieve.research.index import index_repo
 
 FIXTURES = {
     "a.py": "def alpha():\n    return 1\n",

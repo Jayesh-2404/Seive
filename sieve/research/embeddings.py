@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .models import RepositoryIndex
+from ..models import RepositoryIndex
 
 DEFAULT_MODEL = "BAAI/bge-small-en-v1.5"
 _MODELS: dict = {}

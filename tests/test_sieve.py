@@ -2,8 +2,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from sieve import allocator, composer, retrieval
-from sieve.index import index_repo
+from sieve.research import allocator, composer, retrieval
+from sieve.research.index import index_repo
 
 ROOT = Path(__file__).resolve().parents[1]
 

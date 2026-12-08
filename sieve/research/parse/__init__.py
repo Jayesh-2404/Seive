@@ -3,7 +3,7 @@ everything else falls back to regex so a repo is never empty.
 """
 from pathlib import Path
 
-from ..models import ParsedFile
+from ...models import ParsedFile
 from .profiles import language_for
 from .python_ast import parse_python
 from .regex_fallback import parse_with_regex

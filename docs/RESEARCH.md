@@ -1,5 +1,6 @@
 > Historical research record for v0.5. The product README is at the repository
-> root. Paths below are relative to the repository root.
+> root. Paths below describe the v0.5 layout; the research modules now live under
+> `sieve/research/`.
 
 # Sieve — Multi-Layer Context and Conversation Compression for LLM Coding Agents
 

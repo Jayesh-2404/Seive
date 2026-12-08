@@ -1,4 +1,4 @@
-from sieve import allocator
+from sieve.research import allocator
 
 
 def test_learned_splits_is_a_dict() -> None:

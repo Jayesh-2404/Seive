@@ -1,8 +1,8 @@
 """Build a RepositoryIndex from a repository root."""
 from pathlib import Path
 
+from ..models import RepositoryIndex
 from .discover import Discovery, discover
-from .models import RepositoryIndex
 from .parse import parse_file
 
 __all__ = ["index_repo", "discover", "Discovery"]

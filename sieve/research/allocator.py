@@ -8,7 +8,7 @@ import json
 import re
 from pathlib import Path
 
-from .models import Allocation
+from ..models import Allocation
 
 SPLITS = {
     "bug_fix":  {"symbols": 0.25, "semantic": 0.50, "summary": 0.15, "memory": 0.10},

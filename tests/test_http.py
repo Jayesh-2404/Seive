@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
 
-from sieve.http_server import app
+from sieve.research.http_server import app
 
 client = TestClient(app)
 

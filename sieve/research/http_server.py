@@ -8,14 +8,14 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
-from . import __version__, tokenizer
+from .. import __version__, tokenizer
+from ..compress import compress_text
+from ..store import STORE, event_stats, log_event
 from .allocator import allocate
 from .composer import compose
-from .compress import compress_text
 from .index import index_repo
 from .read import read_file
 from .retrieval import hybrid_retrieve
-from .store import STORE, event_stats, log_event
 
 app = FastAPI(title="Sieve", version=__version__)
 _INDEX: dict = {"root": "", "index": None}
@@ -144,7 +144,7 @@ def original(ref: str, start: int | None = None, end: int | None = None) -> dict
 
 def run() -> None:
     import uvicorn
-    uvicorn.run("sieve.http_server:app", host="127.0.0.1", port=8000)
+    uvicorn.run("sieve.research.http_server:app", host="127.0.0.1", port=8000)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 """Hybrid ranking: BM25 plus the code-structure boosts."""
-from ..models import RepositoryIndex
+from ...models import RepositoryIndex
 from .bm25 import K1, B, bm25, build_stats, tokenize
 
 TEST_MARKERS = (".test.", ".spec.", "/test_", "test_", ".stories.")

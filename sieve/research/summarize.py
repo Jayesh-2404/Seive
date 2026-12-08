@@ -11,9 +11,9 @@ import re
 import shlex
 import subprocess
 
-from . import tokenizer
-from .config import SUMMARY_CALLEES
-from .models import RepositoryIndex
+from .. import tokenizer
+from ..config import SUMMARY_CALLEES
+from ..models import RepositoryIndex
 
 SUMMARY_TEMPLATE = """Summarize this file for a coding agent.
 Keep every function, class and identifier name exactly. Do not invent names.
