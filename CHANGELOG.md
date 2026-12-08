@@ -5,6 +5,8 @@ Keep a Changelog, and the project uses semantic versioning.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-08
+
 ### Added
 
 - Project governance: license, security policy, contribution guide, and code of
@@ -44,5 +46,6 @@ Keep a Changelog, and the project uses semantic versioning.
 - Automatic shell-output compression for OpenCode.
 - Local daemon, original store, recovery by ref, and savings stats.
 
-[Unreleased]: https://github.com/Jayesh-2404/Seive/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/Jayesh-2404/Seive/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/Jayesh-2404/Seive/releases/tag/v0.7.0
 [0.6.0]: https://github.com/Jayesh-2404/Seive/releases/tag/v0.6.0

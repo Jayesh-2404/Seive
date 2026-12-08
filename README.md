@@ -18,11 +18,18 @@ can be expanded by ref, so compression is lossy but recoverable.
 
 ## Install
 
-Requires Python 3.11+ and OpenCode.
+Requires Python 3.11+ and OpenCode. Install from GitHub until the first PyPI
+release:
 
 ```sh
-pip install -e .
+pipx install "git+https://github.com/Jayesh-2404/Seive.git@v0.7.0"
 sieve init
+```
+
+For development:
+
+```sh
+pip install -e ".[dev]"
 ```
 
 `sieve init` writes the plugin to `~/.config/opencode/plugins/sieve.js`.
