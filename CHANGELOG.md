@@ -1,0 +1,28 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+Keep a Changelog, and the project uses semantic versioning.
+
+## [Unreleased]
+
+### Added
+
+- Project governance: license, security policy, contribution guide, and code of
+  conduct.
+- Product strategy and twelve-week execution plan in `docs/PRODUCT.md` and
+  `docs/PLAN.md`.
+
+### Changed
+
+- The project is moving from an OpenCode-only plugin to a harness-agnostic
+  context gateway. The current release remains OpenCode-only.
+
+## [0.6.0] - 2026-11-28
+
+### Added
+
+- Automatic shell-output compression for OpenCode.
+- Local daemon, original store, recovery by ref, and savings stats.
+
+[Unreleased]: https://github.com/Jayesh-2404/Seive/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/Jayesh-2404/Seive/releases/tag/v0.6.0
