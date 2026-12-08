@@ -20,6 +20,12 @@ Keep a Changelog, and the project uses semantic versioning.
 - The project is moving from an OpenCode-only plugin to a harness-agnostic
   context gateway. The current release remains OpenCode-only.
 
+### Fixed
+
+- OpenCode plugin daemon auto-start now tries `sieve`, `python -m sieve`, and
+  `py -3 -m sieve`, uses a start lock, waits up to 10 seconds, and writes
+  daemon output to `~/.sieve/daemon.log`.
+
 ## [0.6.0] - 2026-11-28
 
 ### Added
