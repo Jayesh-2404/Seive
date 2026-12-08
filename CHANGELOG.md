@@ -5,6 +5,17 @@ Keep a Changelog, and the project uses semantic versioning.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-08
+
+### Added
+
+- Experimental `sieve proxy` for Anthropic Messages and OpenAI Chat/Responses,
+  with streaming pass-through and fail-open tool-result compression.
+
+### Changed
+
+- `httpx` is now a runtime dependency for the proxy.
+
 ## [0.7.0] - 2026-12-08
 
 ### Added
@@ -46,6 +57,7 @@ Keep a Changelog, and the project uses semantic versioning.
 - Automatic shell-output compression for OpenCode.
 - Local daemon, original store, recovery by ref, and savings stats.
 
-[Unreleased]: https://github.com/Jayesh-2404/Seive/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/Jayesh-2404/Seive/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/Jayesh-2404/Seive/releases/tag/v0.8.0
 [0.7.0]: https://github.com/Jayesh-2404/Seive/releases/tag/v0.7.0
 [0.6.0]: https://github.com/Jayesh-2404/Seive/releases/tag/v0.6.0

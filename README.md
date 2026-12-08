@@ -22,7 +22,7 @@ Requires Python 3.11+ and OpenCode. Install from GitHub until the first PyPI
 release:
 
 ```sh
-pipx install "git+https://github.com/Jayesh-2404/Seive.git@v0.7.0"
+pipx install "git+https://github.com/Jayesh-2404/Seive.git@v0.8.0"
 sieve init
 ```
 
@@ -83,9 +83,10 @@ task success; that benchmark is still open.
 ## Limits
 
 - Compression is lossy. The original is one tool call away.
-- v0.6 compresses shell output only. `read`, `grep` and editor results pass
+- v0.7 compresses shell output only. `read`, `grep` and editor results pass
   through, because exact code and paths matter more than the savings.
-- OpenCode is the only adapter today.
+- OpenCode is the only automatic adapter today. The proxy is experimental and
+  supports Anthropic Messages and OpenAI Chat/Responses over HTTP.
 - The daemon is unauthenticated and bound to loopback. Do not expose it.
 - The health check and HTTP call add a few milliseconds per compressed call.
   The first call in a session pays a second or two to start the daemon.
@@ -110,6 +111,30 @@ compressed result + recovery footer
 No model call, no embeddings, no external network. The compressor is deterministic and
 the token count uses `tiktoken/cl100k_base` when available.
 
+## Proxy (experimental)
+
+The proxy is the harness-agnostic path. It forwards Anthropic Messages and
+OpenAI Chat/Responses requests, compresses tool results in the request body, and
+streams the upstream response back.
+
+```sh
+sieve proxy
+```
+
+Point a harness at it:
+
+```sh
+# Claude Code
+ANTHROPIC_BASE_URL=http://127.0.0.1:8787 claude
+
+# OpenAI-compatible harnesses
+OPENAI_BASE_URL=http://127.0.0.1:8787/v1 codex
+```
+
+`SIEVE_ANTHROPIC_URL` and `SIEVE_OPENAI_URL` set the upstreams. The proxy
+passes provider auth headers through and does not store them. It is early:
+subscription auth and WebSocket transports are not supported yet; use API keys.
+
 ## Commands
 
 | Command | Use |
@@ -117,6 +142,7 @@ the token count uses `tiktoken/cl100k_base` when available.
 | `sieve init` | install the OpenCode plugin |
 | `sieve uninstall` | remove the plugin, MCP server, and commands |
 | `sieve serve` | run the compression daemon (the plugin starts it) |
+| `sieve proxy` | run the experimental provider proxy (default port 8787) |
 | `sieve stats` | show estimated compression savings (`--all` includes research calls) |
 | `sieve doctor` | check Python, cache, store, daemon, and the plugin |
 | `sieve clean` | delete old originals (use `--days N` or `--all`) |
@@ -147,6 +173,8 @@ Environment variables, read by the plugin:
 | `SIEVE_BIN` | `sieve` | daemon executable |
 | `SIEVE_RETENTION_DAYS` | `7` | delete originals older than this |
 | `SIEVE_STORE_MAX_BYTES` | `536870912` | cap the original store at 512 MiB |
+| `SIEVE_ANTHROPIC_URL` | `https://api.anthropic.com` | proxy upstream for Anthropic |
+| `SIEVE_OPENAI_URL` | `https://api.openai.com` | proxy upstream for OpenAI |
 
 The stored copy is redacted for common secrets and pruned by age and size. The
 model still sees the tool output; redaction protects `~/.sieve`, not the
