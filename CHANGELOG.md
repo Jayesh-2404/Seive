@@ -13,6 +13,8 @@ Keep a Changelog, and the project uses semantic versioning.
   `docs/PLAN.md`.
 - `sieve doctor` for checking Python, cache permissions, daemon health, the
   OpenCode plugin, and the original store size.
+- Secret redaction for the stored copy, seven-day retention, a 512 MiB store
+  cap, and `sieve clean` for pruning on demand.
 
 ### Changed
 

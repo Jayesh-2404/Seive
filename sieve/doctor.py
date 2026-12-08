@@ -15,10 +15,10 @@ import urllib.request
 from pathlib import Path
 
 from . import __version__
-from .store import cache_root
+from .store import STORE, cache_root
 
 MIN_PYTHON = (3, 11)
-STORE_WARN_BYTES = 512 * 1024 * 1024
+STORE_WARN_BYTES = STORE.max_bytes
 DAEMON_URL = os.getenv("SIEVE_DAEMON_URL", "http://127.0.0.1:43117")
 
 
