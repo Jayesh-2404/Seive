@@ -11,9 +11,12 @@ Keep a Changelog, and the project uses semantic versioning.
   conduct.
 - Product strategy and twelve-week execution plan in `docs/PRODUCT.md` and
   `docs/PLAN.md`.
+- `sieve doctor` for checking Python, cache permissions, daemon health, the
+  OpenCode plugin, and the original store size.
 
 ### Changed
 
+- The distribution is now `getsieve`; the CLI remains `sieve`.
 - The project is moving from an OpenCode-only plugin to a harness-agnostic
   context gateway. The current release remains OpenCode-only.
 
