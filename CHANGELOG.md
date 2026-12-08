@@ -15,6 +15,8 @@ Keep a Changelog, and the project uses semantic versioning.
   OpenCode plugin, and the original store size.
 - Secret redaction for the stored copy, seven-day retention, a 512 MiB store
   cap, and `sieve clean` for pruning on demand.
+- `sieve uninstall` for removing the OpenCode plugin, MCP server, and command
+  templates without touching unrelated config.
 
 ### Changed
 

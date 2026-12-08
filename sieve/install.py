@@ -1,4 +1,4 @@
-"""Install the OpenCode plugin, and optionally the MCP server and commands.
+"""Install or remove the OpenCode plugin, MCP server, and commands.
 
 The plugin is the product path: it compresses noisy shell output without the
 agent choosing a tool. The MCP server is the optional repository-retrieval
@@ -8,6 +8,8 @@ import json
 import os
 import shutil
 from pathlib import Path
+
+from .store import cache_root
 
 SCHEMA = "https://opencode.ai/config.json"
 SERVER = {"type": "local", "command": ["sieve-mcp"]}
@@ -66,4 +68,61 @@ def init(config_path: str | None = None, commands_dir: str | None = None,
 
     return {"plugin": str(plugin_target), "mcp_server_added": server_added,
             "commands": written, "config": str(config) if mcp else None,
+            "dry_run": dry_run}
+
+
+def uninstall(config_path: str | None = None, commands_dir: str | None = None,
+              plugins_dir: str | None = None, dry_run: bool = False,
+              purge: bool = False) -> dict:
+    """Remove the plugin, the Sieve MCP entry, and the installed commands.
+
+    Other OpenCode settings are preserved. The original store is kept unless
+    `purge` is true.
+    """
+    config, commands_path, plugins = _paths(config_path, commands_dir, plugins_dir)
+    plugin_target = plugins / "sieve.js"
+    plugin_removed = plugin_target.exists()
+    if plugin_removed and not dry_run:
+        plugin_target.unlink()
+
+    server_removed = False
+    if config.exists():
+        try:
+            data = json.loads(config.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"{config} is not valid JSON: {exc}") from exc
+        servers = data.get("mcp", {}).get("servers", {})
+        if "sieve" in servers:
+            server_removed = True
+            if not dry_run:
+                del servers["sieve"]
+                config.write_text(json.dumps(data, indent=2) + "\n",
+                                  encoding="utf-8")
+
+    commands_removed: list[str] = []
+    for source in COMMANDS.rglob("*.md"):
+        target = commands_path / source.relative_to(COMMANDS)
+        if not target.exists():
+            continue
+        try:
+            text = target.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        if "Sieve" not in text:
+            continue
+        commands_removed.append(str(target))
+        if not dry_run:
+            target.unlink()
+
+    if not dry_run:
+        for directory in sorted(commands_path.rglob("*"), reverse=True):
+            if directory.is_dir() and not any(directory.iterdir()):
+                directory.rmdir()
+
+    cache_removed = purge and cache_root().exists()
+    if cache_removed and not dry_run:
+        shutil.rmtree(cache_root(), ignore_errors=True)
+
+    return {"plugin_removed": plugin_removed, "mcp_server_removed": server_removed,
+            "commands_removed": commands_removed, "cache_removed": cache_removed,
             "dry_run": dry_run}
