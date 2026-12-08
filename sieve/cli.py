@@ -78,6 +78,9 @@ def main(argv: list[str] | None = None) -> int:
     stats_parser = subparsers.add_parser("stats", help="show recorded token savings")
     stats_parser.add_argument("--json", action="store_true")
 
+    doctor_parser = subparsers.add_parser("doctor", help="check the local install")
+    doctor_parser.add_argument("--json", action="store_true")
+
     init_parser = subparsers.add_parser(
         "init", help="install the OpenCode plugin (and optional MCP server)")
     init_parser.add_argument("--dry-run", action="store_true")
@@ -165,6 +168,19 @@ def main(argv: list[str] | None = None) -> int:
         for tool, row in sorted(data["by_tool"].items()):
             print(f"  {tool}: {row['calls']} calls, {row['saved']:,} tokens saved")
         return 0
+
+    if args.command == "doctor":
+        from .doctor import report
+        data = report()
+        if args.json:
+            print(json.dumps(data, indent=2))
+        else:
+            for item in data["checks"]:
+                mark = "ok" if item["ok"] else (
+                    "warn" if item["level"] == "warn" else "FAIL")
+                print(f"[{mark}] {item['name']}: {item['detail']}")
+            print(f"\n{data['errors']} error(s), {data['warnings']} warning(s)")
+        return 0 if data["ok"] else 1
 
     root = Path(args.repo).resolve()
     index = index_repo(root)

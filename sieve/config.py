@@ -1,7 +1,7 @@
 """Tunable defaults. One place for numbers the engine depends on."""
 from pathlib import Path
 
-VERSION = "0.6.0"
+VERSION = "0.7.0"
 DEFAULT_BUDGET = 8000
 DEFAULT_TOP_K = 8
 DEFAULT_QUERY_BUDGET = 600
