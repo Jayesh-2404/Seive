@@ -35,7 +35,7 @@ are Milestone-2 and plug into the same interfaces.
 
 ## Architecture
 
-![Sieve architecture](/docs/architecture.png)
+![Sieve architecture](architecture.png)
 
 Every surface runs the same engine: `discover -> index -> retrieve -> allocate ->
 compose`, under a hard token ceiling. Originals, memory and the token event log

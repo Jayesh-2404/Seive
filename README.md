@@ -69,7 +69,7 @@ task-success benchmark.
 | 2,000-line local fixture, budget 300 | 13,006 | 171 | 98.7% |
 
 The first two rows are from the v0.5 research record. The last row is a local
-check on `sieve compress`. See `docs/RESEARCH.md` for the retrieval and
+check on `sieve compress`. See `docs/ARCHIVE/RESEARCH.md` for the retrieval and
 no-tools context pilots. Those pilots do not prove that the plugin preserves
 task success; that benchmark is still open.
 
@@ -163,4 +163,4 @@ docker run -p 127.0.0.1:43117:43117 sieve
 ```
 
 The research record, including the six-task benchmark and the negative results,
-starts at `docs/RESEARCH.md`.
+starts at `docs/ARCHIVE/RESEARCH.md`.
