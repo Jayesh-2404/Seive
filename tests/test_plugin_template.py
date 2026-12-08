@@ -13,6 +13,9 @@ def test_template_compresses_shell_output_and_keeps_a_recovery_path() -> None:
     assert "shell,bash" in source
     assert "127.0.0.1:43117" in source
     assert 'original.includes("[sieve] ")' in source
+    assert "SIEVE_DAEMON_START_TIMEOUT_MS" in source
+    assert "daemon.starting" in source
+    assert "SIEVE_PYTHON" in source
 
 
 def test_template_is_valid_javascript() -> None:

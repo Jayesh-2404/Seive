@@ -2,7 +2,9 @@
 // Compresses noisy shell output after the tool returns, keeps the original in
 // ~/.sieve, and tells the agent how to recover it. Fails open: any error means
 // the original output reaches the model unchanged.
-import { appendFileSync, mkdirSync } from "node:fs"
+import {
+  appendFileSync, closeSync, mkdirSync, openSync, statSync, unlinkSync, writeFileSync,
+} from "node:fs"
 import { spawn } from "node:child_process"
 import { homedir } from "node:os"
 import { join } from "node:path"
@@ -11,6 +13,8 @@ const DAEMON_URL = process.env.SIEVE_DAEMON_URL || "http://127.0.0.1:43117"
 const BUDGET = clamp(Number(process.env.SIEVE_BUDGET) || 800, 100, 4000)
 const MIN_TOKENS = clamp(Number(process.env.SIEVE_MIN_TOKENS) || 1000, 200, 50000)
 const MIN_SAVED_PCT = clamp(Number(process.env.SIEVE_MIN_SAVED_PCT) || 20, 0, 95)
+const START_TIMEOUT_MS = clamp(
+  Number(process.env.SIEVE_DAEMON_START_TIMEOUT_MS) || 10000, 1000, 60000)
 const TOOLS = new Set((process.env.SIEVE_TOOLS || "shell,bash").split(","))
 const SKIP_COMMAND = [
   /^\s*sieve\b/i,
@@ -25,11 +29,19 @@ function clamp(value, low, high) {
   return Math.min(high, Math.max(low, value))
 }
 
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+function cacheDir() {
+  return join(homedir(), ".sieve")
+}
+
 function log(line) {
   try {
-    const dir = join(homedir(), ".sieve")
-    mkdirSync(dir, { recursive: true })
-    appendFileSync(join(dir, "plugin.log"), new Date().toISOString() + " " + line + "\n")
+    mkdirSync(cacheDir(), { recursive: true })
+    appendFileSync(join(cacheDir(), "plugin.log"),
+      new Date().toISOString() + " " + line + "\n")
   } catch {
     // Logging must never break a tool call.
   }
@@ -80,29 +92,130 @@ async function ping() {
   }
 }
 
-async function startDaemon() {
-  if (Date.now() < state.downUntil) return false
+function startLockPath() {
+  return join(cacheDir(), "daemon.starting")
+}
+
+function acquireStartLock() {
+  const path = startLockPath()
   try {
-    const port = new URL(DAEMON_URL).port || "43117"
-    const child = spawn(process.env.SIEVE_BIN || "sieve", ["serve", "--port", port], {
-      detached: true,
-      stdio: "ignore",
-      windowsHide: true,
-    })
-    child.on("error", (error) => log("daemon spawn failed: " + error.message))
-    child.unref()
-  } catch (error) {
-    log("daemon spawn failed: " + error.message)
-    state.downUntil = Date.now() + 30000
+    mkdirSync(cacheDir(), { recursive: true })
+    const fd = openSync(path, "wx")
+    writeFileSync(fd, String(process.pid))
+    closeSync(fd)
+    return true
+  } catch {
+    try {
+      if (Date.now() - statSync(path).mtimeMs > 15000) {
+        unlinkSync(path)
+        return acquireStartLock()
+      }
+    } catch {
+      // The lock disappeared or cannot be inspected; let the caller try.
+    }
     return false
   }
-  for (let attempt = 0; attempt < 12; attempt++) {
-    await new Promise((resolve) => setTimeout(resolve, 200))
-    if (await ping()) return true
+}
+
+function releaseStartLock() {
+  try {
+    unlinkSync(startLockPath())
+  } catch {
+    // Another process may have removed a stale lock.
   }
-  state.downUntil = Date.now() + 30000
-  log("daemon did not answer on " + DAEMON_URL)
+}
+
+function daemonLogFd() {
+  try {
+    mkdirSync(cacheDir(), { recursive: true })
+    return openSync(join(cacheDir(), "daemon.log"), "a")
+  } catch {
+    return "ignore"
+  }
+}
+
+function candidates(port) {
+  const list = []
+  if (process.env.SIEVE_BIN) {
+    list.push({ cmd: process.env.SIEVE_BIN, args: ["serve", "--port", port] })
+  }
+  list.push({ cmd: "sieve", args: ["serve", "--port", port] })
+  list.push({
+    cmd: process.env.SIEVE_PYTHON || "python",
+    args: ["-m", "sieve", "serve", "--port", port],
+  })
+  if (process.platform === "win32") {
+    list.push({ cmd: "py", args: ["-3", "-m", "sieve", "serve", "--port", port] })
+  }
+  return list
+}
+
+async function spawnCandidate(candidate) {
+  return await new Promise((resolve) => {
+    let settled = false
+    const fd = daemonLogFd()
+    let child
+    try {
+      child = spawn(candidate.cmd, candidate.args, {
+        detached: true,
+        stdio: ["ignore", fd, fd],
+        windowsHide: true,
+      })
+    } catch (error) {
+      log("spawn " + candidate.cmd + " failed: " + error.message)
+      if (typeof fd === "number") {
+        try { closeSync(fd) } catch { /* ignore */ }
+      }
+      resolve(false)
+      return
+    }
+    const done = (ok) => {
+      if (settled) return
+      settled = true
+      if (typeof fd === "number") {
+        try { closeSync(fd) } catch { /* ignore */ }
+      }
+      resolve(ok)
+    }
+    child.once("error", (error) => {
+      log("spawn " + candidate.cmd + " failed: " + error.message)
+      done(false)
+    })
+    child.once("spawn", () => done(true))
+    setTimeout(() => done(true), 500)
+    child.unref()
+  })
+}
+
+async function waitForHealth(timeoutMs) {
+  const deadline = Date.now() + timeoutMs
+  while (Date.now() < deadline) {
+    if (await ping()) return true
+    await sleep(250)
+  }
   return false
+}
+
+async function startDaemon() {
+  if (Date.now() < state.downUntil) return false
+  const port = new URL(DAEMON_URL).port || "43117"
+  if (await ping()) return true
+  if (!acquireStartLock()) {
+    // Another OpenCode session is already starting the daemon. Wait for it.
+    return await waitForHealth(START_TIMEOUT_MS)
+  }
+  try {
+    for (const candidate of candidates(port)) {
+      if (await ping()) return true
+      if (!(await spawnCandidate(candidate))) continue
+      if (await waitForHealth(START_TIMEOUT_MS)) return true
+    }
+    state.downUntil = Date.now() + 30000
+    log("daemon did not answer on " + DAEMON_URL)
+    return false
+  } finally {
+    releaseStartLock()
+  }
 }
 
 async function ensureDaemon() {
