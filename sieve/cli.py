@@ -75,8 +75,11 @@ def main(argv: list[str] | None = None) -> int:
     original_parser.add_argument("--end", type=int, default=None,
                                 help="last line to return (inclusive)")
 
-    stats_parser = subparsers.add_parser("stats", help="show recorded token savings")
+    stats_parser = subparsers.add_parser(
+        "stats", help="show estimated compression savings")
     stats_parser.add_argument("--json", action="store_true")
+    stats_parser.add_argument("--all", action="store_true",
+                              help="include query/read research calls")
 
     doctor_parser = subparsers.add_parser("doctor", help="check the local install")
     doctor_parser.add_argument("--json", action="store_true")
@@ -189,14 +192,20 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "stats":
-        data = event_stats()
+        data = event_stats(None if args.all else "compress")
         if args.json:
             print(json.dumps(data, indent=2))
             return 0
-        print(f"Sieve saved {data['saved']:,} tokens across {data['calls']} calls "
-              f"({data['saved_pct']}%).")
+        if not data["calls"]:
+            print("No compression events yet. Run a noisy command through the "
+                  "plugin, or use --all.")
+            return 0
+        label = "Sieve processed" if args.all else "Sieve compressed"
+        print(f"{label} {data['calls']:,} calls: {data['before']:,} -> "
+              f"{data['after']:,} tokens ({data['saved_pct']}% fewer, estimated).")
         for tool, row in sorted(data["by_tool"].items()):
-            print(f"  {tool}: {row['calls']} calls, {row['saved']:,} tokens saved")
+            print(f"  {tool}: {row['calls']} calls, "
+                  f"{row['before']:,} -> {row['after']:,} tokens")
         return 0
 
     if args.command == "doctor":

@@ -26,7 +26,8 @@ sieve init
 ```
 
 `sieve init` writes the plugin to `~/.config/opencode/plugins/sieve.js`.
-OpenCode reloads plugins automatically. Use OpenCode normally. Check savings:
+OpenCode reloads plugins automatically. Use OpenCode normally. Check estimated
+savings:
 
 ```sh
 sieve stats
@@ -109,7 +110,7 @@ the token count uses `tiktoken/cl100k_base` when available.
 | `sieve init` | install the OpenCode plugin |
 | `sieve uninstall` | remove the plugin, MCP server, and commands |
 | `sieve serve` | run the compression daemon (the plugin starts it) |
-| `sieve stats` | show recorded savings |
+| `sieve stats` | show estimated compression savings (`--all` includes research calls) |
 | `sieve doctor` | check Python, cache, store, daemon, and the plugin |
 | `sieve clean` | delete old originals (use `--days N` or `--all`) |
 | `sieve original <ref>` | recover an original (use `--start` / `--end` for a slice) |
@@ -134,7 +135,7 @@ Environment variables, read by the plugin:
 | `SIEVE_DAEMON_URL` | `http://127.0.0.1:43117` | daemon address |
 | `SIEVE_BUDGET` | `800` | target tokens per compressed result |
 | `SIEVE_MIN_TOKENS` | `1000` | skip smaller results |
-| `SIEVE_MIN_SAVED_PCT` | `20` | keep the original if the saving is smaller (and under 100 tokens saved) |
+| `SIEVE_MIN_SAVED_PCT` | `20` | keep the original if the reduction is smaller (and under 100 tokens) |
 | `SIEVE_TOOLS` | `shell,bash` | tool names to intercept |
 | `SIEVE_BIN` | `sieve` | daemon executable |
 | `SIEVE_RETENTION_DAYS` | `7` | delete originals older than this |

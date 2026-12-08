@@ -202,7 +202,7 @@ def log_event(tool: str, before: int, after: int, kind: str = "",
         _secure_file(path)
 
 
-def event_stats() -> dict:
+def event_stats(tool: str | None = None) -> dict:
     path = cache_root() / "events.jsonl"
     if not path.exists():
         return {"calls": 0, "before": 0, "after": 0, "saved": 0,
@@ -216,13 +216,15 @@ def event_stats() -> dict:
             record = json.loads(line)
         except json.JSONDecodeError:
             continue
+        name = record.get("tool", "?")
+        if tool is not None and name != tool:
+            continue
         calls += 1
         before = int(record.get("before", 0))
         after = int(record.get("after", 0))
         total_before += before
         total_after += after
-        tool = record.get("tool", "?")
-        bucket = by_tool.setdefault(tool, {"calls": 0, "before": 0,
+        bucket = by_tool.setdefault(name, {"calls": 0, "before": 0,
                                            "after": 0, "saved": 0})
         bucket["calls"] += 1
         bucket["before"] += before
