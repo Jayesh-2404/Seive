@@ -24,6 +24,9 @@ days, and caps the store at 512 MiB. Treat the store as sensitive local data.
   machines.
 - Set `SIEVE_CACHE_DIR` to a directory with restrictive permissions if the
   default location is not appropriate.
+- Set `SIEVE_RETENTION_DAYS` (default 7) and `SIEVE_STORE_MAX_BYTES` (default
+  512 MiB). Run `sieve clean` to prune immediately, or `sieve clean --all` to
+  delete every stored original.
 
 ## Scope
 

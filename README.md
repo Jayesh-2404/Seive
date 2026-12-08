@@ -109,6 +109,8 @@ the token count uses `tiktoken/cl100k_base` when available.
 | `sieve init` | install the OpenCode plugin |
 | `sieve serve` | run the compression daemon (the plugin starts it) |
 | `sieve stats` | show recorded savings |
+| `sieve doctor` | check Python, cache, store, daemon, and the plugin |
+| `sieve clean` | delete old originals (use `--days N` or `--all`) |
 | `sieve original <ref>` | recover an original (use `--start` / `--end` for a slice) |
 | `sieve compress <file>` | compress a file or stdin |
 | `sieve mcp` | run the optional repository-retrieval MCP server |
@@ -134,9 +136,13 @@ Environment variables, read by the plugin:
 | `SIEVE_MIN_SAVED_PCT` | `20` | keep the original if the saving is smaller (and under 100 tokens saved) |
 | `SIEVE_TOOLS` | `shell,bash` | tool names to intercept |
 | `SIEVE_BIN` | `sieve` | daemon executable |
+| `SIEVE_RETENTION_DAYS` | `7` | delete originals older than this |
+| `SIEVE_STORE_MAX_BYTES` | `536870912` | cap the original store at 512 MiB |
 
-To disable, remove `~/.config/opencode/plugins/sieve.js`. Delete `~/.sieve` to
-clear the cache.
+The stored copy is redacted for common secrets and pruned by age and size. The
+model still sees the tool output; redaction protects `~/.sieve`, not the
+agent's context. Use `sieve clean` to prune now, or delete `~/.sieve` to clear
+the cache.
 
 ## Development
 

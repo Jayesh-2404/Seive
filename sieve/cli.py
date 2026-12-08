@@ -81,6 +81,13 @@ def main(argv: list[str] | None = None) -> int:
     doctor_parser = subparsers.add_parser("doctor", help="check the local install")
     doctor_parser.add_argument("--json", action="store_true")
 
+    clean_parser = subparsers.add_parser("clean", help="delete old originals")
+    clean_parser.add_argument("--days", type=int, default=None,
+                              help="delete originals older than this many days")
+    clean_parser.add_argument("--all", action="store_true",
+                              help="delete every stored original")
+    clean_parser.add_argument("--json", action="store_true")
+
     init_parser = subparsers.add_parser(
         "init", help="install the OpenCode plugin (and optional MCP server)")
     init_parser.add_argument("--dry-run", action="store_true")
@@ -181,6 +188,15 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"[{mark}] {item['name']}: {item['detail']}")
             print(f"\n{data['errors']} error(s), {data['warnings']} warning(s)")
         return 0 if data["ok"] else 1
+
+    if args.command == "clean":
+        result = STORE.purge() if args.all else STORE.prune(days=args.days)
+        if args.json:
+            print(json.dumps(result, indent=2))
+        else:
+            print(f"Removed {result['removed']} originals "
+                  f"({result['freed']:,} bytes). {result['remaining']} remain.")
+        return 0
 
     root = Path(args.repo).resolve()
     index = index_repo(root)
