@@ -97,6 +97,12 @@ def main(argv: list[str] | None = None) -> int:
     init_parser.add_argument("--commands", action="store_true",
                              help="also install the /sieve command templates")
 
+    uninstall_parser = subparsers.add_parser(
+        "uninstall", help="remove the OpenCode plugin, MCP server, and commands")
+    uninstall_parser.add_argument("--dry-run", action="store_true")
+    uninstall_parser.add_argument("--purge", action="store_true",
+                                  help="also delete ~/.sieve")
+
     memory_parser = subparsers.add_parser("memory", help="show or record memory")
     memory_parser.add_argument("--note", default="")
     memory_parser.add_argument("--limit", type=int, default=5)
@@ -136,6 +142,23 @@ def main(argv: list[str] | None = None) -> int:
             if result["commands"]:
                 print(f"Installed {len(result['commands'])} command templates")
             print("Use OpenCode normally, then run: sieve stats")
+        return 0
+
+    if args.command == "uninstall":
+        from .install import uninstall
+        result = uninstall(dry_run=args.dry_run, purge=args.purge)
+        verb = "Would remove" if args.dry_run else "Removed"
+        if result["plugin_removed"]:
+            print(f"{verb} the OpenCode plugin")
+        if result["mcp_server_removed"]:
+            print(f"{verb} the Sieve MCP server")
+        for command in result["commands_removed"]:
+            print(f"{verb} {command}")
+        if result["cache_removed"]:
+            print(f"{verb} ~/.sieve")
+        if not any((result["plugin_removed"], result["mcp_server_removed"],
+                    result["commands_removed"], result["cache_removed"])):
+            print("Nothing to remove")
         return 0
 
     if args.command == "memory":

@@ -107,6 +107,7 @@ the token count uses `tiktoken/cl100k_base` when available.
 | Command | Use |
 |---|---|
 | `sieve init` | install the OpenCode plugin |
+| `sieve uninstall` | remove the plugin, MCP server, and commands |
 | `sieve serve` | run the compression daemon (the plugin starts it) |
 | `sieve stats` | show recorded savings |
 | `sieve doctor` | check Python, cache, store, daemon, and the plugin |
